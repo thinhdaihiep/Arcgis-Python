@@ -1,0 +1,44 @@
+from ast import Break
+import arcpy
+import os
+def SwapImage():
+    try:
+        aprx = arcpy.mp.ArcGISProject("CURRENT")
+        m = aprx.activeMap
+
+        for lyr in m.listLayers():
+            # Chỉ xử lý layer đang có feature được chọn
+            if lyr.getSelectionSet():
+                desc = arcpy.Describe(lyr)
+                if desc.shapeType == 'Polyline':
+                    with arcpy.da.UpdateCursor(lyr, ['anhDiemDau', 'anhDiemCuoi']) as cur:
+                        for row in cur:
+                            pathDau = row[0]
+                            pathCuoi = row[1]
+
+                            # Bỏ qua nếu thiếu 1 trong 2 đường dẫn
+                            if not pathDau or not pathCuoi:
+                                continue
+
+                            if not (os.path.exists(pathDau) and os.path.exists(pathCuoi)):
+                                print(f"Bỏ qua - không tìm thấy file: {pathDau} hoặc {pathCuoi}")
+                                continue
+
+                            folder = os.path.dirname(pathDau)  # 2 file cùng thư mục
+                            nameDau = os.path.basename(pathDau)
+
+                            # B1: Đổi tên file vật lý trên đĩa (dùng tên tạm để tránh ghi đè)
+                            tempPath = os.path.join(folder, "__temp_swap__" + nameDau)
+                            os.rename(pathDau, tempPath)     # A.jpg -> temp
+                            os.rename(pathCuoi, pathDau)     # B.jpg -> A.jpg (tên cũ của anhDau)
+                            os.rename(tempPath, pathCuoi)    # temp  -> B.jpg (tên cũ của anhCuoi)
+                            break  # Chỉ đổi 1 cặp ảnh đầu tiên được chọn, sau đó dừng
+                            # B2: Cập nhật lại giá trị trường cho khớp file đã đổi tên
+                            # Kết quả: anhDau -> B.jpg, anhCuoi -> A.jpg
+                            # row[0], row[1] = pathCuoi, pathDau
+                            # cur.updateRow(row)
+            
+        print(f"Hoàn tất: {pathDau}")
+
+    except Exception as e:
+        print(f"Lỗi xử lý: {e}")

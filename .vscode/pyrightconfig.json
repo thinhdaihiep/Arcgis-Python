@@ -1,0 +1,8 @@
+{
+    "venvPath": "C:\\Program Files\\ArcGIS\\Pro\\bin\\Python\\envs",
+    "venv": "arcgispro-py3",
+    "extraPaths": [
+        "C:\\Program Files\\ArcGIS\\Pro\\Resources\\ArcPy"
+    ],
+    "reportMissingImports": "warning"
+}

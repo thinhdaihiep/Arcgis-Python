@@ -1,0 +1,9 @@
+def f(x):
+    if x:
+        s = str(x)
+        s=s.replace('.','')
+        s =s.replace('QL','')
+        s = s.replace('ĐT','')
+        s = s.replace('DT','')
+        return s
+    return x

@@ -1,0 +1,15 @@
+d=[]
+def isDup(t):
+  global d
+  id =0
+  if not t:
+    return 0
+  for item in d:
+    if item==t:
+      id=1
+      break
+  if id==1:
+    return 1
+  elif id==0:
+    d.append(t)
+    return 0

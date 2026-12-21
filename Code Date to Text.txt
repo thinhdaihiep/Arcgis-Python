@@ -1,0 +1,7 @@
+a = year( [CapNhat])
+b = Month( [CapNhat])
+If a<3 then a = "0" & a
+c = day( [CapNhat])
+if c<10 then c = "0" & c
+v = c & "/" & b  & "/"&   a
+if [CapNhat] = "" then v = ""

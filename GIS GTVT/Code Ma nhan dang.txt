@@ -1,0 +1,1 @@
+'025N' + str(!maDoiTuong!) + str(!OBJECTID!).zfill(8)
