@@ -142,13 +142,13 @@ def getXY(cCoor,swap):
 
 def checkPoint(row, zone, nearPoint,swap=False):
 
-    tenTinh = str(row[0])
-    tenXa = str(row[1])
-    xPoint,yPoint=getXY(row[2],swap)
+    tenTinh = str(row[1])
+    tenXa = str(row[2])
+    xPoint,yPoint=getXY(row[3],swap)
     
     pol, spr = findPolygonCached(tenXa,tenTinh, zone)
     if not pol:
-        row[7] = '❌ Kiểm tra lại tên xã!'
+        row[8] = '❌ Kiểm tra lại tên xã!'
         return False, nearPoint
 
     xMin, xMax, yMin, yMax = getPrefix(pol)
@@ -161,20 +161,20 @@ def checkPoint(row, zone, nearPoint,swap=False):
             xFull = x * 100000 + xPoint
             yFull = y * 100000 + yPoint
             if swap:
-                row[8]=None
+                row[9]=None
             else:
-                row[8]='Đảo X và Y'
+                row[9]='Đảo X và Y'
             pt = point_factory(point_class(xFull, yFull), spr)
-            row[3] = f"{zone}N {xFull} {yFull}"
+            row[4] = f"{zone}N {xFull} {yFull}"
             if not pt.disjoint(pol):
-                row[4], row[5], row[6] = toLongLat(xFull, yFull, spr)
-                row[7] = '✔️ Nằm bên trong xã'
+                row[5], row[6], row[7] = toLongLat(xFull, yFull, spr)
+                row[8] = '✔️ Nằm bên trong xã'
                 return True, nearPoint
             
             dNear = pt.distanceTo(polygon_centroid)
             if not nearPoint or dNear < nearPoint[6]:
-                row[4], row[5], row[6] = toLongLat(xFull, yFull, spr)
-                nearPoint = (*row[3:9],dNear)
+                row[5], row[6], row[7] = toLongLat(xFull, yFull, spr)
+                nearPoint = (*row[4:10],dNear)
 
     return False, nearPoint
 def checkFile(path):
@@ -207,12 +207,15 @@ spatial_references = {
 # Đọc Excel
 data = getData(excel_file, 0)
 for row in data:
+    tt = row[0] if len(row) > 0 else None
+    if tt is None or (isinstance(tt, str) and not tt.strip()):
+        continue
     try:
         
-        if row[7] == '✔️ Nằm bên trong xã':
+        if row[8] == '✔️ Nằm bên trong xã':
             # print('Bỏ qua...')
             continue
-        print(f'Đang tìm xã: {str(row[1])}')
+        print(f'Đang tìm xã: {str(row[2])}')
         nearPoint = ()
         for zone, swap in (('48', True), ('48', False), ('49', True), ('49', False)):
             found, nearPoint = checkPoint(row, zone, nearPoint, swap)
@@ -232,15 +235,15 @@ for row in data:
                 if nPol.contains(pt):
                     note=f'⚠️ Nằm ở xã khác: {pData[2]}'
                     break
-            row[3:9] = list(nearPoint[:6])
-            row[7] = note
+            row[4:10] = list(nearPoint[:6])
+            row[8] = note
         else:
-            for i in range(3, 9):
+            for i in range(4, 10):
                 row[i] = None  # hoặc 'Null' nếu bạn muốn ghi ra file Excel là chữ "Null"
-            row[7] = '❌ Kiểm tra lại tên xã!'
+            row[8] = '❌ Kiểm tra lại tên xã!'
     except Exception as err:
         print(f"🚫 Lỗi dữ liệu dòng đang xử lý: {err}")
-        row[7]='🚫 Lỗi dữ liệu đầu vào!'
+        row[8]='🚫 Lỗi dữ liệu đầu vào!'
 # Ghi kết quả
 if checkFile(excel_file):
     winsound.Beep(1000,500)
